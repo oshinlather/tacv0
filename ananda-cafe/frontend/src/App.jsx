@@ -6472,14 +6472,22 @@ const Dispatch = () => {
 
     const printChallan = () => {
       const pw = window.open("", "_blank");
-      const rows = allIds.map((id) => {
+      // Compact 2-column item layout (print-saver) — the item list is split into two side-by-side
+      // tables so a challan takes ~half the vertical space it used to (the page was mostly blank
+      // below a short list), cutting paper/printing cost. Cells and signature gaps tightened too.
+      const rowHtml = (id) => {
         const dem = demanded[id] || 0;
         const disp = dispatched[id] || 0;
         const short = disp < dem;
-        return `<tr style="${short ? "background:#FEF2F2" : ""}"><td style="padding:8px 10px;border-bottom:1px solid #E8E8E4;font-weight:600">${getItemName(id)}</td><td style="padding:8px 10px;border-bottom:1px solid #E8E8E4;text-align:center;color:#999;font-size:11px">${getItemUnit(id)}</td><td style="padding:8px 10px;border-bottom:1px solid #E8E8E4;text-align:center;font-family:monospace">${dem}</td><td style="padding:8px 10px;border-bottom:1px solid #E8E8E4;text-align:center;font-weight:700;font-family:monospace;color:${short ? "#DC2626" : "#16A34A"}">${disp}</td><td style="padding:8px 10px;border-bottom:1px solid #E8E8E4;text-align:center;font-size:11px;color:${short ? "#DC2626" : "#16A34A"}">${short ? "⬇ " + (dem - disp) + " short" : disp === dem ? "✓" : "⬆ +" + (disp - dem)}</td></tr>`;
-      }).join("");
-      const staffFoodHtml = staffFoodRows.length === 0 ? "" : `<div style="margin-top:20px"><h2 style="font-size:13px;font-weight:800;color:#B45309;border-bottom:2px solid #FDE68A;padding-bottom:6px;margin-bottom:8px">🍛 Staff Food</h2><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="background:#FFFBEB"><th style="padding:8px 10px;text-align:left;font-size:10px;font-weight:700;color:#92400E;text-transform:uppercase;border-bottom:2px solid #FDE68A">Item</th><th style="padding:8px 10px;text-align:center;font-size:10px;font-weight:700;color:#92400E;text-transform:uppercase;border-bottom:2px solid #FDE68A">Unit</th><th style="padding:8px 10px;text-align:center;font-size:10px;font-weight:700;color:#92400E;text-transform:uppercase;border-bottom:2px solid #FDE68A">Qty</th></tr></thead><tbody>${staffFoodRows.map(([id, qty]) => `<tr><td style="padding:8px 10px;border-bottom:1px solid #F0F0EC;font-weight:600">${staffFoodName(id)}</td><td style="padding:8px 10px;border-bottom:1px solid #F0F0EC;text-align:center;color:#999;font-size:11px">${staffFoodUnit(id)}</td><td style="padding:8px 10px;border-bottom:1px solid #F0F0EC;text-align:center;font-weight:700;font-family:monospace">${qty}</td></tr>`).join("")}</tbody></table></div>`;
-      pw.document.write(`<!DOCTYPE html><html><head><title>Dispatch Challan</title><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet"><style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Outfit',sans-serif;color:#1A1A1A;padding:24px}@media print{body{padding:12px}}</style></head><body><div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #1A1A1A;padding-bottom:12px;margin-bottom:16px"><div><h1 style="font-size:18px;font-weight:800">The The Ananda Cafe — Dispatch Challan</h1><p style="font-size:12px;color:#888;margin-top:2px">🏪 ${outlet?.name || order.outlet_id}</p></div><div style="text-align:right"><div style="font-size:12px;color:#888">${dateStr}</div><div style="font-size:11px;color:#BBB">${timeStr}</div></div></div><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="background:#F8F8F5"><th style="padding:8px 10px;text-align:left;font-size:10px;font-weight:700;color:#666;text-transform:uppercase;border-bottom:2px solid #DDD">Item</th><th style="padding:8px 10px;text-align:center;font-size:10px;font-weight:700;color:#666;text-transform:uppercase;border-bottom:2px solid #DDD">Unit</th><th style="padding:8px 10px;text-align:center;font-size:10px;font-weight:700;color:#666;text-transform:uppercase;border-bottom:2px solid #DDD">Demanded</th><th style="padding:8px 10px;text-align:center;font-size:10px;font-weight:700;color:#666;text-transform:uppercase;border-bottom:2px solid #DDD">Dispatched</th><th style="padding:8px 10px;text-align:center;font-size:10px;font-weight:700;color:#666;text-transform:uppercase;border-bottom:2px solid #DDD">Status</th></tr></thead><tbody>${rows}</tbody></table>${staffFoodHtml}<div style="margin-top:20px;display:flex;justify-content:space-between;font-size:11px;color:#999"><span>Total: ${allIds.length} items${staffFoodRows.length > 0 ? ` + ${staffFoodRows.length} staff food` : ""}</span><span>Generated: ${new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}</span></div><div style="margin-top:40px;display:flex;justify-content:space-between"><div style="text-align:center"><div style="border-top:1px solid #999;width:120px;margin-top:40px;padding-top:4px;font-size:10px;color:#888">Store Manager</div></div><div style="text-align:center"><div style="border-top:1px solid #999;width:120px;margin-top:40px;padding-top:4px;font-size:10px;color:#888">Transport</div></div><div style="text-align:center"><div style="border-top:1px solid #999;width:120px;margin-top:40px;padding-top:4px;font-size:10px;color:#888">Outlet Manager</div></div></div></body></html>`);
+        const st = short ? "⬇" + (dem - disp) : disp === dem ? "✓" : "+" + (disp - dem);
+        return `<tr style="${short ? "background:#FEF2F2" : ""}"><td style="padding:3px 6px;border-bottom:1px solid #E8E8E4;font-weight:600;font-size:10.5px">${getItemName(id)}</td><td style="padding:3px 4px;border-bottom:1px solid #E8E8E4;text-align:center;color:#999;font-size:9px">${getItemUnit(id)}</td><td style="padding:3px 4px;border-bottom:1px solid #E8E8E4;text-align:center;font-family:monospace;font-size:10px">${dem}</td><td style="padding:3px 4px;border-bottom:1px solid #E8E8E4;text-align:center;font-weight:700;font-family:monospace;font-size:10px;color:${short ? "#DC2626" : "#16A34A"}">${disp}</td><td style="padding:3px 4px;border-bottom:1px solid #E8E8E4;text-align:center;font-size:9px;color:${short ? "#DC2626" : "#16A34A"}">${st}</td></tr>`;
+      };
+      const headRow = `<tr style="background:#F8F8F5"><th style="padding:4px 6px;text-align:left;font-size:8.5px;font-weight:700;color:#666;text-transform:uppercase;border-bottom:2px solid #DDD">Item</th><th style="padding:4px 4px;text-align:center;font-size:8.5px;font-weight:700;color:#666;border-bottom:2px solid #DDD">Unit</th><th style="padding:4px 4px;text-align:center;font-size:8.5px;font-weight:700;color:#666;border-bottom:2px solid #DDD">Dem</th><th style="padding:4px 4px;text-align:center;font-size:8.5px;font-weight:700;color:#666;border-bottom:2px solid #DDD">Disp</th><th style="padding:4px 4px;text-align:center;font-size:8.5px;font-weight:700;color:#666;border-bottom:2px solid #DDD">±</th></tr>`;
+      const mid = Math.ceil(allIds.length / 2);
+      const subTable = (ids) => `<div style="flex:1;min-width:0"><table style="width:100%;border-collapse:collapse"><thead>${headRow}</thead><tbody>${ids.map(rowHtml).join("")}</tbody></table></div>`;
+      const itemsBlock = `<div style="display:flex;gap:16px;align-items:flex-start">${subTable(allIds.slice(0, mid))}${mid < allIds.length ? subTable(allIds.slice(mid)) : '<div style="flex:1"></div>'}</div>`;
+      const staffFoodHtml = staffFoodRows.length === 0 ? "" : `<div style="margin-top:14px"><h2 style="font-size:12px;font-weight:800;color:#B45309;border-bottom:2px solid #FDE68A;padding-bottom:4px;margin-bottom:6px">🍛 Staff Food</h2><table style="width:100%;border-collapse:collapse;font-size:11px"><thead><tr style="background:#FFFBEB"><th style="padding:4px 8px;text-align:left;font-size:9px;font-weight:700;color:#92400E;text-transform:uppercase;border-bottom:2px solid #FDE68A">Item</th><th style="padding:4px 8px;text-align:center;font-size:9px;font-weight:700;color:#92400E;text-transform:uppercase;border-bottom:2px solid #FDE68A">Unit</th><th style="padding:4px 8px;text-align:center;font-size:9px;font-weight:700;color:#92400E;text-transform:uppercase;border-bottom:2px solid #FDE68A">Qty</th></tr></thead><tbody>${staffFoodRows.map(([id, qty]) => `<tr><td style="padding:3px 8px;border-bottom:1px solid #F0F0EC;font-weight:600;font-size:10.5px">${staffFoodName(id)}</td><td style="padding:3px 8px;border-bottom:1px solid #F0F0EC;text-align:center;color:#999;font-size:9px">${staffFoodUnit(id)}</td><td style="padding:3px 8px;border-bottom:1px solid #F0F0EC;text-align:center;font-weight:700;font-family:monospace;font-size:10px">${qty}</td></tr>`).join("")}</tbody></table></div>`;
+      pw.document.write(`<!DOCTYPE html><html><head><title>Dispatch Challan</title><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet"><style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Outfit',sans-serif;color:#1A1A1A;padding:20px}@media print{body{padding:10px}}</style></head><body><div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #1A1A1A;padding-bottom:8px;margin-bottom:12px"><div><h1 style="font-size:17px;font-weight:800">The Ananda Cafe — Dispatch Challan</h1><p style="font-size:12px;color:#888;margin-top:2px">🏪 ${outlet?.name || order.outlet_id}</p></div><div style="text-align:right"><div style="font-size:12px;color:#888">${dateStr}</div><div style="font-size:11px;color:#BBB">${timeStr}</div></div></div>${itemsBlock}${staffFoodHtml}<div style="margin-top:12px;display:flex;justify-content:space-between;font-size:10px;color:#999"><span>Total: ${allIds.length} items${staffFoodRows.length > 0 ? ` + ${staffFoodRows.length} staff food` : ""}</span><span>Generated: ${new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}</span></div><div style="margin-top:24px;display:flex;justify-content:space-between"><div style="text-align:center"><div style="border-top:1px solid #999;width:120px;margin-top:24px;padding-top:4px;font-size:10px;color:#888">Store Manager</div></div><div style="text-align:center"><div style="border-top:1px solid #999;width:120px;margin-top:24px;padding-top:4px;font-size:10px;color:#888">Transport</div></div><div style="text-align:center"><div style="border-top:1px solid #999;width:120px;margin-top:24px;padding-top:4px;font-size:10px;color:#888">Outlet Manager</div></div></div></body></html>`);
       pw.document.close();
       setTimeout(() => { pw.focus(); pw.print(); }, 400);
     };
@@ -12380,7 +12388,12 @@ const OutletMgr = ({ onBack }) => {
     const cash = n(salesData.cash_collected);
     const zomatoDistrict = n(salesData.zomato_district);
     const paymentTotal = upi + cash;
-    const effectivePayment = paymentTotal - zomatoDistrict;
+    // "Paid by Zomato District" is a DINE-IN order (part of Store Sale) the customer paid
+    // through Zomato — that money is settled by Zomato, NOT collected at the counter as
+    // UPI/Cash. So it ADDS to counter collections to equal Store Sale: Store = UPI+Cash+ZD.
+    // (Previously this SUBTRACTED ZD, which pushed the collection total down by 2×ZD and
+    // produced a phantom mismatch — the double-count bug.)
+    const effectivePayment = paymentTotal + zomatoDistrict;
     const paymentDiff = storeSale - effectivePayment;
     // Cash Expense (Cash Purchase) has been removed as a concept for outlet managers —
     // there's no more flow to create one. This only reads back whatever's already stored
@@ -12468,12 +12481,12 @@ const OutletMgr = ({ onBack }) => {
         {salesRow("UPI Collected", "upi_collected", "₹")}
         {salesRow("Cash Collected", "cash_collected", "₹")}
         <div style={{ display: "flex", alignItems: "center", padding: "6px 0", borderBottom: "1px solid #F5F5F3" }}>
-          <span style={{ flex: 1, fontSize: 12, color: "#7C3AED" }}>− Paid by Zomato District</span>
+          <span style={{ flex: 1, fontSize: 12, color: "#7C3AED" }}>+ Paid by Zomato District</span>
           <span style={{ fontSize: 12, color: "#999" }}>₹</span>
           <input type="number" inputMode="numeric" placeholder="0" disabled={salesLocked} value={salesData.zomato_district} onChange={(e) => setSalesData((p) => ({ ...p, zomato_district: e.target.value }))} style={{ ...numInputStyle, border: "1px solid #C4B5FD", background: "#F5F3FF", color: "#7C3AED", ...lockedInputStyle }} />
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", padding: "6px 0", fontSize: 11, fontWeight: 700 }}>
-          <span>UPI+Cash−Zomato = ₹{effectivePayment}</span>
+          <span>UPI+Cash+Zomato = ₹{effectivePayment}</span>
           <span style={{ color: paymentDiff === 0 ? "#16A34A" : "#DC2626" }}>{paymentDiff === 0 ? "✅ Match" : `⚠️ ₹${paymentDiff}`}</span>
         </div>
       </div>
@@ -18670,7 +18683,10 @@ const MonthlySalesMatrix = () => {
     if (!r) return null;
     const deliverySale = n(r.swiggy_sale) + n(r.zomato_sale) + n(r.other_delivery_sale);
     const storeSale = Math.max(0, n(r.total_sale) - deliverySale - n(r.cancelled_orders) - n(r.complimentary_amount));
-    const effectivePayment = n(r.upi_collected) + n(r.cash_collected) - n(r.zomato_district);
+    // ZD is a dine-in sale paid via Zomato (settled separately, not at the counter) — it ADDS
+    // to counter collections to equal Store Sale (Store = UPI+Cash+ZD). See the DailySales
+    // screen's note; this previously subtracted ZD, double-counting it out of collections.
+    const effectivePayment = n(r.upi_collected) + n(r.cash_collected) + n(r.zomato_district);
     const paymentDiff = storeSale - effectivePayment;
     const closingCash = n(r.prev_day_cash) + n(r.cash_collected) - n(r.cash_expense) - n(r.cash_deposited) - n(r.cash_bill_collected);
     return { r, storeSale, paymentDiff, closingCash };
@@ -18691,7 +18707,7 @@ const MonthlySalesMatrix = () => {
     { section: "Payment (Store Sale)" },
     { key: "upi_collected", label: "UPI Collected", get: (c) => n(c.r.upi_collected), summable: true, field: "upi_collected" },
     { key: "cash_collected", label: "Cash Collected", get: (c) => n(c.r.cash_collected), summable: true, field: "cash_collected" },
-    { key: "zomato_district", label: "− Paid by Zomato District", get: (c) => n(c.r.zomato_district), summable: true, color: "#7C3AED", field: "zomato_district" },
+    { key: "zomato_district", label: "+ Paid by Zomato District", get: (c) => n(c.r.zomato_district), summable: true, color: "#7C3AED", field: "zomato_district" },
     { key: "payment_diff", label: "Match Diff (Store Sale − Payment)", get: (c) => c.paymentDiff, summable: false, color: (v) => v === 0 ? "#16A34A" : "#DC2626" },
     { section: "Cash Management" },
     { key: "prev_day_cash", label: "Previous Day Cash", get: (c) => n(c.r.prev_day_cash), summable: false },
