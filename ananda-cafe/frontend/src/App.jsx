@@ -38,10 +38,10 @@ const OUTLETS = [
 ];
 const OWN_OUTLETS = OUTLETS.filter(o => !o.franchise);
 // Cash custody chain: outlet manager hands cash to one of these people (recorded in
-// daily_outlet_sales.cash_deposited_by); Ravinder/Sahil/Ganga are intermediate holders
+// daily_outlet_sales.cash_deposited_by); Ravinder/Sahil/Ganga/Satyam are intermediate holders
 // with their own running ledger (see CustodianLedger) who eventually hand over to an owner.
 const CASH_OWNERS = ["Parveen Lather", "Oshin"];
-const CASH_CUSTODIANS = ["Ravinder", "Sahil", "Ganga"];
+const CASH_CUSTODIANS = ["Ravinder", "Sahil", "Ganga", "Satyam"];
 const CASH_RECIPIENTS = [...CASH_OWNERS, ...CASH_CUSTODIANS];
 // Date.now() is an absolute instant (timezone-agnostic); shifting it by IST's fixed
 // +5:30 and reading it back via UTC-based methods gives correct IST wall-clock digits
@@ -22868,7 +22868,7 @@ export default function AnandaCafe() {
         {[{ id: "daily_sales", label: "💵 Daily Sales", sub: "All outlets — sale, delivery, outlet, Paytm, cash" },
           { id: "paytm", label: "💳 Paytm", sub: "Reconciliation" },
           { id: "cash_ledger", label: "💵 Cash", sub: "Ledger & deposits" },
-          { id: "custodian_ledger", label: "👤 Custodian Ledger", sub: "Ravinder / Sahil / Ganga" },
+          { id: "custodian_ledger", label: "👤 Custodian Ledger", sub: "Ravinder / Sahil / Ganga / Satyam" },
           { id: "books_ledger", label: "📚 Books", sub: "Expense ledger from TAC - Books" },
           { id: "monthly_sales", label: "📅 Monthly Sales", sub: "One outlet, whole month, one view" },
         ].filter((t) => !isCeo || ["cash_ledger", "monthly_sales"].includes(t.id)).map((t) => (
