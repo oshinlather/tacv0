@@ -687,6 +687,7 @@ const RESPONSIBILITY_OPTIONS = [
   { v: "cogs", l: "📊 COGS Oversight", hint: "Flags, COGS Compare & Sales — all outlets" },
   { v: "onboarding", l: "🧑‍💼 Onboarding", hint: "Add & manage team across ALL outlets + offer letters" },
   { v: "reviews", l: "⭐ Reviews", hint: "Daily Review & Rating Summary — all outlets" },
+  { v: "cash", l: "💵 Cash Ledger", hint: "Record & edit cash collections/deposits (not just view)" },
 ];
 const UsersPanel = () => {
   const [users, setUsers] = useState([]);
@@ -2498,9 +2499,11 @@ const CashLedger = ({ readOnly = false } = {}) => {
 
   const outletName = OUTLETS.find((o) => o.id === selOutlet)?.name || selOutlet;
   const currentUser = getCurrentUser();
-  // readOnly forces view-only (used for the ops-manager Cash mode — Satyam can see the ledger
-  // but not record collections or edit), independent of the role that loads the data.
-  const canRecord = !readOnly && currentUser && (currentUser.role === "owner" || currentUser.role === "store_mgr");
+  // readOnly forces view-only (the ops-manager Cash mode starts view-only), independent of the
+  // role that loads the data. owner/store_mgr can edit, as can anyone granted the 'cash'
+  // responsibility in Owner → Users (e.g. Satyam) — the named, revocable way to give one person
+  // cash-ledger edit without changing their base role.
+  const canRecord = !readOnly && currentUser && (currentUser.role === "owner" || currentUser.role === "store_mgr" || userHasResp("cash"));
   const canDeleteColl = currentUser?.role === "owner"; // only the owner may remove a collection entry
 
   const loadCollections = (date) => {
@@ -22765,7 +22768,7 @@ export default function AnandaCafe() {
       <span style={{ fontSize: 11, color: "#BBB", whiteSpace: "nowrap" }}>👤 {currentUser.name}</span>
     </div>);
     if (currentUser.role === "bk_manager") return (<div>{FONT}{modeBar}<ScopedDashboard /></div>);
-    if (currentUser.role === "store_mgr") return (<div style={PAGE}>{FONT}{modeBar}<div style={{ maxWidth: 1000, margin: "0 auto", padding: "20px 18px" }}><CashLedger readOnly /></div></div>);
+    if (currentUser.role === "store_mgr") return (<div style={PAGE}>{FONT}{modeBar}<div style={{ maxWidth: 1000, margin: "0 auto", padding: "20px 18px" }}><CashLedger readOnly={!userHasResp("cash")} /></div></div>);
     return (<div style={PAGE}>{FONT}{modeBar}<div style={{ maxWidth: 500, margin: "0 auto", padding: "24px 18px" }}><OutletMgr onBack={null} /></div></div>);
   }
 
