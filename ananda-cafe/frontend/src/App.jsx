@@ -22768,7 +22768,12 @@ export default function AnandaCafe() {
       <span style={{ fontSize: 11, color: "#BBB", whiteSpace: "nowrap" }}>👤 {currentUser.name}</span>
     </div>);
     if (currentUser.role === "bk_manager") return (<div>{FONT}{modeBar}<ScopedDashboard /></div>);
-    if (currentUser.role === "store_mgr") return (<div style={PAGE}>{FONT}{modeBar}<div style={{ maxWidth: 1000, margin: "0 auto", padding: "20px 18px" }}><CashLedger readOnly={!userHasResp("cash")} /></div></div>);
+    // Ops-manager Cash mode is now fully EDITABLE (record/accept cash). It used to force
+    // view-only (readOnly), which is why the ops manager — e.g. Satyam — couldn't accept cash.
+    // The Cash hat exists specifically so he can run the cash desk, so it's editable like the
+    // owner/store_mgr Cash Ledger. (Backend already accepts it: his effective role here is
+    // store_mgr. Deleting a collection entry stays owner-only via canDeleteColl.)
+    if (currentUser.role === "store_mgr") return (<div style={PAGE}>{FONT}{modeBar}<div style={{ maxWidth: 1000, margin: "0 auto", padding: "20px 18px" }}><CashLedger /></div></div>);
     return (<div style={PAGE}>{FONT}{modeBar}<div style={{ maxWidth: 500, margin: "0 auto", padding: "24px 18px" }}><OutletMgr onBack={null} /></div></div>);
   }
 
