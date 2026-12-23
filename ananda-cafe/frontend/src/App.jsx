@@ -10463,7 +10463,7 @@ const CogsCompare = ({ syncDate, lockedOutlet } = {}) => {
       const scoreByOutlet = {};
       if (isSingleDay) {
         (results[0]?.audit?.outlets || []).forEach((o) => {
-          const items = (o.items || []).filter((it) => it.variance_pct != null);
+          const items = (o.items || []).filter((it) => it.variance_pct != null && isTrackedCogsItem(it));
           const winners = items.filter((it) => Math.abs(it.variance_pct) < 5);
           scoreByOutlet[o.outlet_id] = items.length > 0 ? { score: Math.round(winners.length / items.length * 100), winners: winners.length, total: items.length } : null;
         });
@@ -15068,6 +15068,12 @@ const NeverMappedReport = ({ items }) => {
 // reaches from their own home screen, not an owner tool. Discipline (Duty Hours) is
 // still not wired up — only COGS, Punch, and Review are real scores.
 const COGS_SCORE_THRESHOLDS = { good: 85, ok: 60 };
+// Only high-consumption raw materials count toward COGS leakage, the COGS score, and
+// manager performance: items measured in Kg with more than 2 Kg of actual daily consumption.
+// Low-volume Kg items and all non-Kg items (packaging in Pkt/Pcs, gas, cold drinks — which
+// have no Kg measure) are excluded so managers track only the items that move the needle.
+const COGS_TRACK_MIN_KG = 2;
+const isTrackedCogsItem = (it) => !!it && it.unit === "Kg" && Number(it.actual_consumed) > COGS_TRACK_MIN_KG;
 // Punch Score weights, as specified: Closing 30% (split equally across its 6 tracked
 // categories, 5% each), Demand 20%, Wastage 20%, Verify Dispatch Challan 10%, Sales 10%,
 // Dairy + Cold Drink Purchase 20% (10% each), Attendance 10% (daily Team punch). The raw
@@ -15155,7 +15161,7 @@ const OutletPerformanceDashboard = ({ outlet, hideDiscipline = false }) => {
   // actually score (a real should-consume basis AND actual consumption data) count toward
   // either side — items with no basis for comparison are excluded from both, not counted
   // as a miss.
-  const cogsItems = (outletData?.items || []).filter((it) => it.variance_pct != null);
+  const cogsItems = (outletData?.items || []).filter((it) => it.variance_pct != null && isTrackedCogsItem(it));
   const cogsWinners = cogsItems.filter((it) => Math.abs(it.variance_pct) < 5);
   const cogsScore = cogsItems.length > 0 ? Math.round(cogsWinners.length / cogsItems.length * 100) : null;
 
@@ -17300,6 +17306,7 @@ const FlagsSection = ({ dateStr, selOutlet, defaultCogsCount = 5 }) => {
       audit.outlets.filter((o) => inScope(o.outlet_id)).forEach((o) => {
         (o.items || []).forEach((it) => {
           if (it.actual_consumed == null) return; // needs submitted closing stock
+          if (!isTrackedCogsItem(it)) return; // only Kg items with >2 Kg actual daily consumption
           const leakCost = Number(it.actual_consumed_cost || 0) - Number(it.should_consume_cost || 0);
           if (!(leakCost > 0)) return;
           rows.push({
@@ -17316,9 +17323,13 @@ const FlagsSection = ({ dateStr, selOutlet, defaultCogsCount = 5 }) => {
     // items are direct resale (no recipe), RM Audit above never sees them. "Should
     // consume" here means "should have shown up as a billed sale"; "actual" is what
     // physically left the fridge (prev closing + purchased − today's closing).
+    // Cold Drink items are counted in Pcs (non-Kg), so the "Kg items with >2 Kg consumption"
+    // rule (isTrackedCogsItem) excludes every one of them from this COGS leakage card — they're
+    // still tracked in the standalone Cold Drink Audit. The guard below makes that explicit.
     if (coldDrink?.outlets) {
       coldDrink.outlets.filter((o) => inScope(o.outlet_id)).forEach((o) => {
         (o.items || []).forEach((it) => {
+          if (!isTrackedCogsItem(it)) return; // non-Kg → excluded by the Kg-only COGS rule
           if (it.should_consume_cost == null || it.actual_consumed_cost == null) return; // needs closing stock + a known rate
           const leakCost = Number(it.actual_consumed_cost) - Number(it.should_consume_cost);
           if (!(leakCost > 0)) return;
