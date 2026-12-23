@@ -15073,7 +15073,17 @@ const COGS_SCORE_THRESHOLDS = { good: 85, ok: 60 };
 // Low-volume Kg items and all non-Kg items (packaging in Pkt/Pcs, gas, cold drinks — which
 // have no Kg measure) are excluded so managers track only the items that move the needle.
 const COGS_TRACK_MIN_KG = 2;
-const isTrackedCogsItem = (it) => !!it && it.unit === "Kg" && Number(it.actual_consumed) > COGS_TRACK_MIN_KG;
+// Always-tracked no matter the volume: Desi Ghee (expensive, used in small amounts — a pure
+// Kg threshold would wrongly drop it) and Dosa Batter (key prep item). Matched by rate-card id
+// or display name so it works across RM-audit rows (raw_material) and both score computations.
+const COGS_ALWAYS_TRACK_IDS = new Set(["desi_ghee", "dosa_batter"]);
+const COGS_ALWAYS_TRACK_NAMES = new Set(["desi ghee", "ghee", "dosa batter"]);
+const isTrackedCogsItem = (it) => {
+  if (!it) return false;
+  const nm = (it.raw_material || it.name || "").trim().toLowerCase();
+  if (COGS_ALWAYS_TRACK_IDS.has(it.item_id) || COGS_ALWAYS_TRACK_NAMES.has(nm)) return it.actual_consumed != null;
+  return it.unit === "Kg" && Number(it.actual_consumed) > COGS_TRACK_MIN_KG;
+};
 // Punch Score weights, as specified: Closing 30% (split equally across its 6 tracked
 // categories, 5% each), Demand 20%, Wastage 20%, Verify Dispatch Challan 10%, Sales 10%,
 // Dairy + Cold Drink Purchase 20% (10% each), Attendance 10% (daily Team punch). The raw
