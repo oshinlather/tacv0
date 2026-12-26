@@ -6799,10 +6799,18 @@ router.get('/cash-handovers/custodian/:name', async (req, res) => {
   try {
     if (!await requireRole(req, res, 'owner', 'store_mgr', 'avp')) return;
     const name = req.params.name;
-    const { data: collections, error: collErr } = await supabase.from('daily_outlet_sales')
-      .select('outlet_id, date, cash_deposited, cash_deposited_at')
-      .eq('cash_deposited_by', name).order('date', { ascending: false });
+    // Per-collector collections live in outlet_cash_collections (the single
+    // daily_outlet_sales.cash_deposited/cash_deposited_by can't represent several collectors on
+    // one outlet+date — which is why a custodian's — e.g. Satyam's — holding never updated). The
+    // migration backfilled old single-value deposits here too, so this table is the complete,
+    // correct source. Map to the legacy {cash_deposited, cash_deposited_at} shape the UI reads.
+    const { data: entries, error: collErr } = await supabase.from('outlet_cash_collections')
+      .select('outlet_id, date, amount, note, created_at')
+      .eq('collected_by', name).order('date', { ascending: false });
     if (collErr) throw collErr;
+    const collections = (entries || []).map((e) => ({
+      outlet_id: e.outlet_id, date: e.date, cash_deposited: Number(e.amount) || 0, cash_deposited_at: e.created_at, note: e.note,
+    }));
     const { data: handovers, error: hoErr } = await supabase.from('cash_handovers')
       .select('*').eq('from_name', name).order('date', { ascending: false });
     if (hoErr) throw hoErr;
@@ -6813,7 +6821,7 @@ router.get('/cash-handovers/custodian/:name', async (req, res) => {
     const ownerRows = (handovers || []).filter((h) => h.to_role !== 'expense');
     const expenseRows = (handovers || []).filter((h) => h.to_role === 'expense');
 
-    const total_collected = (collections || []).reduce((s, c) => s + (Number(c.cash_deposited) || 0), 0);
+    const total_collected = collections.reduce((s, c) => s + (Number(c.cash_deposited) || 0), 0);
     const total_handed_over = ownerRows.reduce((s, h) => s + (Number(h.amount) || 0), 0);
     const total_expenses = expenseRows.reduce((s, h) => s + (Number(h.amount) || 0), 0);
 

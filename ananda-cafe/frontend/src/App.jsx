@@ -33,6 +33,7 @@ const OUTLETS = [
   { id: "sec31", name: "Sector 31", short: "S-31" },
   { id: "sec56", name: "Sector 56", short: "S-56" },
   { id: "sec14", name: "Sector 14", short: "S-14" },
+  { id: "tilak", name: "Tilak Nagar", short: "TLK" },
   { id: "elan", name: "Elan (Franchise)", short: "ELAN", franchise: true },
   { id: "gaursid", name: "Gaur Siddhartham (Franchise)", short: "GSID", franchise: true },
 ];
@@ -87,7 +88,7 @@ const timeNow = () => new Date().toLocaleTimeString("en-IN", { hour: "2-digit", 
 // every outlet's closing and before any opening — so an after-midnight closing photo
 // counts for the day that just ended, not the next. All deadlines are MINUTES from the
 // op-day's own 00:00 (closing values exceed 1440 since it's the next calendar morning).
-const PHOTO_OUTLET_IDS = ["sec23", "sec31", "sec56", "sec14", "gaursid"];
+const PHOTO_OUTLET_IDS = ["sec23", "sec31", "sec56", "sec14", "tilak", "gaursid"];
 const OUTLET_OPENING_MIN = { sec23: 6 * 60 + 5, sec31: 7 * 60 + 5, sec56: 6 * 60 + 35, sec14: 6 * 60 + 5, gaursid: 8 * 60 + 15 };
 const OUTLET_CLOSING_MIN = { gaursid: 24 * 60 + 60 }; // GSID 1:00 AM; others fall back to 1:30 AM below
 const DEFAULT_CLOSING_MIN = 24 * 60 + 90;             // 1:30 AM next day
