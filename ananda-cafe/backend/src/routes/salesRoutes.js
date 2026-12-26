@@ -3312,8 +3312,9 @@ router.patch('/demands/draft', async (req, res) => {
     const user = await requireAuth(req, res);
     if (!user) return;
     // bk_manager/avp added — BK now drafts/submits its own wastage the same way
-    // outlets do (outlet_id='bk'), per the Stage 5 course-correction.
-    if (!['owner', 'store_mgr', 'outlet_mgr', 'chef', 'bainmarry', 'bk_manager', 'avp'].includes(user.role)) {
+    // outlets do (outlet_id='bk'), per the Stage 5 course-correction. head_chef added —
+    // places demand/wastage on behalf of any outlet from the Head Chef dashboard.
+    if (!['owner', 'store_mgr', 'outlet_mgr', 'chef', 'bainmarry', 'bk_manager', 'avp', 'head_chef'].includes(user.role)) {
       return res.status(403).json({ error: 'Insufficient permissions' });
     }
     let { outlet_id, type, items, items_units, demand_slot, submitted_by } = req.body;
