@@ -9,7 +9,7 @@ const router = express.Router();
 const supabase = require("../supabase");
 const { requireAuth, ensureOutletAccess } = require("./authGuards");
 
-const OWN_OUTLET_IDS = new Set(["sec23", "sec31", "sec56", "sec14"]);
+const OWN_OUTLET_IDS = new Set(["sec23", "sec31", "sec56", "sec14", "tilak"]);
 
 // GET /?outlet=&date=&status= — list transfers touching an outlet (either direction),
 // for the Send/Incoming screens and any history view.

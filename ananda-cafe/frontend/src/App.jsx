@@ -4094,7 +4094,7 @@ const MissingPunches = ({ selOutlet, syncDate }) => {
       .finally(() => setMonthGridLoading(false));
   }, [selMonth, monthDates]);
 
-  const gridOutletIds = ["sec23", "sec31", "sec56", "sec14", "elan", "gaursid"].filter((id) => !selOutlet || id === selOutlet);
+  const gridOutletIds = ["sec23", "sec31", "sec56", "sec14", "tilak", "elan", "gaursid"].filter((id) => !selOutlet || id === selOutlet);
 
   const outlets = (data?.outlets || []).filter((o) => !selOutlet || o.outlet_id === selOutlet);
   // A closing_stocks row existing (so 'closing' isn't in o.missing) can still be missing

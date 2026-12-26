@@ -42,7 +42,7 @@ const supabase = require("../supabase");
 const { requireRole, getDemandItemSectionMap } = require("./authGuards");
 const { computeDailySalesRevenue, buildCostingContext, computeBkPurchaseByOutlet, computeBkPurchaseDetail, computeBkOwnCostByCategory, resolveFixedCostsForMonth, computeStockUsageForDate, batchFranchisePriceMaps } = require("./salesRoutes");
 
-const OUTLET_IDS = ["sec23", "sec31", "sec56", "sec14", "elan", "gaursid"];
+const OUTLET_IDS = ["sec23", "sec31", "sec56", "sec14", "tilak", "elan", "gaursid"];
 const BK_COST_CATEGORIES = ["grocery", "vegetable", "gas", "packaging"];
 
 function daysInMonthOf(dateStr) {

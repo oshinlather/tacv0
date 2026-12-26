@@ -901,7 +901,7 @@ router.get('/audit/cold-drink/:date', async (req, res) => {
       billedByOutlet[oc][itemId] = (billedByOutlet[oc][itemId] || 0) + (Number(r.item_quantity) || 0);
     });
 
-    const outletIds = ['sec23', 'sec31', 'sec56', 'sec14', 'elan', 'gaursid'];
+    const outletIds = ['sec23', 'sec31', 'sec56', 'sec14', 'tilak', 'elan', 'gaursid'];
     const outlets = outletIds.map((oid) => {
       const prevItems = prevClosingByOutlet[oid] || {};
       const todayItems = todayClosingByOutlet[oid] || {};
@@ -1037,7 +1037,7 @@ router.get('/audit/cold-drink-monthly/:month', async (req, res) => {
       billedByOutlet[oc][itemId] = (billedByOutlet[oc][itemId] || 0) + (Number(r.item_quantity) || 0);
     });
 
-    const outletIds = ['sec23', 'sec31', 'sec56', 'sec14', 'elan', 'gaursid'];
+    const outletIds = ['sec23', 'sec31', 'sec56', 'sec14', 'tilak', 'elan', 'gaursid'];
     const outlets = outletIds.map((oid) => {
       const openEntry = openingByOutlet[oid] || null;
       const closeEntry = closingByOutlet[oid] || null;
@@ -1464,7 +1464,7 @@ function resolveIngredientRateId(key, rateByName, bkRecipeByName) {
 // TAKEAWAY_CATEGORY_CONTAINERS below; a Dosa Box was previously being added to every
 // single takeaway order regardless of whether a dosa was even in it, same for the Idli
 // container — fixed to only apply the container that matches what was sold.
-const CROCKERY_PACKAGING_OUTLETS = new Set(['sec23', 'sec31', 'sec56', 'sec14', 'elan', 'gaursid']);
+const CROCKERY_PACKAGING_OUTLETS = new Set(['sec23', 'sec31', 'sec56', 'sec14', 'tilak', 'elan', 'gaursid']);
 // Rule quantities are always literal PIECE counts (1 plate, 2 spoons, ...) — converted
 // into whatever unit each item is actually tracked/priced in (Pkt for Bio Spoon/Paper
 // Bowl, Pcs for Wooden Plates) via convFactorFor + unit_conversions below, same as the
@@ -1644,7 +1644,7 @@ async function buildRMAuditSharedCtx(asOfDate) {
 }
 
 async function computeRMAudit(date, outletFilter, sharedCtx) {
-  const outletIds = ['sec23', 'sec31', 'sec56', 'sec14', 'elan', 'gaursid'];
+  const outletIds = ['sec23', 'sec31', 'sec56', 'sec14', 'tilak', 'elan', 'gaursid'];
   const targetOutlets = outletFilter && outletFilter !== 'all' ? [outletFilter] : outletIds;
 
   // Only the sales fetch is date-dependent — the rest (recipes/costing/crockery rules) is
@@ -5093,7 +5093,7 @@ async function computeLivePnl(date, outlet, datedCtx) {
     // Denominator for BK Fixed Cost's proportional split below (see the "BK FIXED COST
     // SHARE" block inside the per-outlet loop) — total across the same 6-outlet set the
     // equal split used to divide by, computed once here rather than per-outlet iteration.
-    const totalBkPurchaseAllOutlets = ['sec23', 'sec31', 'sec56', 'sec14', 'elan', 'gaursid'].reduce((s, oid) => s + (bkPurchaseByOutlet[oid] || 0), 0);
+    const totalBkPurchaseAllOutlets = ['sec23', 'sec31', 'sec56', 'sec14', 'tilak', 'elan', 'gaursid'].reduce((s, oid) => s + (bkPurchaseByOutlet[oid] || 0), 0);
     // Priced as-of the P&L date via the ledger resolver on the context built above, so this
     // route's dispatch costs and hand-rolled BK recipe costs (bkCostPerKg below reads
     // rateMap[...].price) reflect the prices in effect that day — and a past P&L never
@@ -5253,7 +5253,7 @@ async function computeLivePnl(date, outlet, datedCtx) {
     const getDemandItemName = (id) => demandItemNameMap[id] || id.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
 
     // 7. Compute per-outlet P&L
-    const outletIds = ['sec23', 'sec31', 'sec56', 'sec14', 'elan', 'gaursid'];
+    const outletIds = ['sec23', 'sec31', 'sec56', 'sec14', 'tilak', 'elan', 'gaursid'];
     const pnlResults = [];
 
     for (const oid of (outlet && outlet !== 'all' ? [outlet] : outletIds)) {
@@ -5869,7 +5869,7 @@ async function getFranchiseFinalPriceMap(outletId, date, costingContext) {
   if (!agreement) return null;
 
   const { rateMap, bkRecipeMap, convFactorFor } = costingContext;
-  const allOutletIds = ['sec23', 'sec31', 'sec56', 'sec14', 'elan', 'gaursid'];
+  const allOutletIds = ['sec23', 'sec31', 'sec56', 'sec14', 'tilak', 'elan', 'gaursid'];
   const [{ data: demands, error: demandsErr }, { data: bkFixed, error: bkFixedErr }, sectionMap] = await Promise.all([
     supabase.from('demands').select('outlet_id, dispatch_items, items_units').eq('type', 'manual').neq('status', 'draft').eq('date', date),
     supabase.from('fixed_costs').select('amount').eq('outlet_id', 'bk').eq('active', true),
@@ -6144,7 +6144,7 @@ router.get('/closing-stock-draft-alerts', async (req, res) => {
     const yesterday = y.toISOString().split('T')[0];
     const { data, error } = await supabase.from('closing_stocks').select('outlet_id, date, status').in('date', [yesterday, today]);
     if (error) throw error;
-    const outletIds = ['sec23', 'sec31', 'sec56', 'sec14', 'elan', 'gaursid'];
+    const outletIds = ['sec23', 'sec31', 'sec56', 'sec14', 'tilak', 'elan', 'gaursid'];
     const alerts = [];
     for (const oid of outletIds) {
       for (const d of [yesterday, today]) {
@@ -6192,7 +6192,7 @@ router.get('/punch-status/:date', async (req, res) => {
     const user = await requireRole(req, res, 'owner', 'avp', 'head_chef', 'outlet_mgr', 'chef');
     if (!user) return;
     const date = req.params.date;
-    const allOutletIds = ['sec23', 'sec31', 'sec56', 'sec14', 'elan', 'gaursid'];
+    const allOutletIds = ['sec23', 'sec31', 'sec56', 'sec14', 'tilak', 'elan', 'gaursid'];
     const scopedOutlet = scopedOutletFilter(user, req.query.outlet);
     const outletIds = scopedOutlet ? [scopedOutlet] : allOutletIds;
     const [
@@ -6352,7 +6352,7 @@ async function computeStockUsageForDate(date, outlet, costingContext) {
     // old separate BK block that used to run further down (removed) — that one read
     // bk_closing_stock + inventory_movements, both confirmed to be Store's real data,
     // mislabeled, not BK's at all.
-    const outletIds = ['sec23', 'sec31', 'sec56', 'sec14', 'elan', 'gaursid', 'bk'];
+    const outletIds = ['sec23', 'sec31', 'sec56', 'sec14', 'tilak', 'elan', 'gaursid', 'bk'];
     const results = [];
     const outletLoopList = (!outlet || outlet === 'all') ? outletIds : [outlet];
     for (const oid of outletLoopList) {
@@ -7301,7 +7301,7 @@ router.get('/franchise-billing/summary', async (req, res) => {
     const daysInRange = Math.round((new Date(monthEnd) - new Date(monthStart)) / 86400000) + 1;
     const fixedCostProration = daysInRange / daysInMonth;
 
-    const allOutletIds = ['sec23', 'sec31', 'sec56', 'sec14', 'elan', 'gaursid'];
+    const allOutletIds = ['sec23', 'sec31', 'sec56', 'sec14', 'tilak', 'elan', 'gaursid'];
 
     const [{ rateMap, bkRecipeMap, demandUnitMap, convFactorFor }, { data: demands, error: demandsErr }, { data: agreements, error: agreementsErr }, { data: bkFixed, error: bkFixedErr }, salesByOutlet] = await Promise.all([
       // Priced as-of month end — the whole month's dispatch is valued at that month's

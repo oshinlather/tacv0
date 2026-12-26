@@ -24,7 +24,7 @@ const router = express.Router();
 const supabase = require("../supabase");
 const { requireAuth } = require("./authGuards");
 
-const OUTLET_IDS = ["sec23", "sec31", "sec56", "sec14", "elan", "gaursid"];
+const OUTLET_IDS = ["sec23", "sec31", "sec56", "sec14", "tilak", "elan", "gaursid"];
 const TOLERANCE_PCT = 5;
 
 // The only items Base Kitchen prepares; everything else is prepared at the outlets.

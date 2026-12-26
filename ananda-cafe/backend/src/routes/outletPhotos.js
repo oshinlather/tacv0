@@ -7,7 +7,7 @@ const router = express.Router();
 const supabase = require("../supabase");
 const { requireRole } = require("./authGuards");
 
-const PHOTO_OUTLETS = ["sec23", "sec31", "sec56", "sec14", "gaursid"];
+const PHOTO_OUTLETS = ["sec23", "sec31", "sec56", "sec14", "tilak", "gaursid"];
 const PHOTO_TYPES = ["opening", "closing", "clean", "briefing"];
 // Per-outlet opening + closing deadlines, in MINUTES from the operational day's 00:00.
 // Closing runs into the next calendar morning (values > 1440): most outlets 1:30 AM

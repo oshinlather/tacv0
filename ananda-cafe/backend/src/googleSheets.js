@@ -46,6 +46,7 @@ const OUTLET_LABELS = {
   sec31: 'Sector 31',
   sec56: 'Sector 56',
   sec14: 'Sector 14',
+  tilak: 'Tilak Nagar',
   elan:  'Elan',
   gaursid: 'Gaur Siddhartham',
 };
